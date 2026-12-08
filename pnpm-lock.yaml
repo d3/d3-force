@@ -38,7 +38,7 @@ importers:
         version: 4.67.4
       vitest:
         specifier: ^5.1.0
-        version: 5.1.0(vite@8.3.5(terser@5.51.2))
+        version: 5.1.0(vite@8.3.5(terser@5.51.4))
 
 packages:
 
@@ -875,8 +875,8 @@ packages:
     resolution: {integrity: sha512-ot0WnXS9fgdkgIcePe6RHNk1WA8+muPa6cSjeR3V8K27q9BB1rTE3R1p7Hv0z1ZyAc8s6Vvv8DIyWf681MAt0w==}
     engines: {node: '>= 0.4'}
 
-  terser@5.51.2:
-    resolution: {integrity: sha512-bWnjSNscmuI+GJze6ZupnHP8G/cTcsJF+bXCeQknk2SHQsgbNJnLrqiH9jZ2W4STPVXH2mDKKRX3iwPhc9Cn/Q==}
+  terser@5.51.4:
+    resolution: {integrity: sha512-VPi1CkDvCWLGUVIToctNBG+NdHbSXwOPjHJnQ3pdB0XknaldnI76wSkAFOGxV2ZdkzOP5d6gpQ5c58XvDghRvw==}
     engines: {node: '>=10'}
     hasBin: true
 
@@ -1158,7 +1158,7 @@ snapshots:
     dependencies:
       serialize-javascript: 7.1.4
       smob: 1.6.2
-      terser: 5.51.2
+      terser: 5.51.4
     optionalDependencies:
       rollup: 4.67.4
 
@@ -1263,14 +1263,14 @@ snapshots:
 
   '@types/resolve@1.20.2': {}
 
-  '@vitest/mocker@5.1.0(vite@8.3.5(terser@5.51.2))':
+  '@vitest/mocker@5.1.0(vite@8.3.5(terser@5.51.4))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.0
       estree-walker: 3.0.3
       magic-string: 1.4.5
     optionalDependencies:
-      vite: 8.3.5(terser@5.51.2)
+      vite: 8.3.5(terser@5.51.4)
 
   '@vitest/spy@5.1.0': {}
 
@@ -1684,7 +1684,7 @@ snapshots:
 
   supports-preserve-symlinks-flag@1.0.0: {}
 
-  terser@5.51.2:
+  terser@5.51.4:
     dependencies:
       '@jridgewell/source-map': 0.3.11
       acorn: 8.19.0
@@ -1708,7 +1708,7 @@ snapshots:
     dependencies:
       punycode: 2.3.1
 
-  vite@8.3.5(terser@5.51.2):
+  vite@8.3.5(terser@5.51.4):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -1717,12 +1717,12 @@ snapshots:
       tinyglobby: 0.2.17
     optionalDependencies:
       fsevents: 2.3.3
-      terser: 5.51.2
+      terser: 5.51.4
 
-  vitest@5.1.0(vite@8.3.5(terser@5.51.2)):
+  vitest@5.1.0(vite@8.3.5(terser@5.51.4)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.0(vite@8.3.5(terser@5.51.2))
+      '@vitest/mocker': 5.1.0(vite@8.3.5(terser@5.51.4))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -1733,7 +1733,7 @@ snapshots:
       tinybench: 6.2.3
       tinyexec: 1.3.1
       tinyglobby: 0.2.17
-      vite: 8.3.5(terser@5.51.2)
+      vite: 8.3.5(terser@5.51.4)
       why-is-node-running: 3.2.1
     transitivePeerDependencies:
       - msw
