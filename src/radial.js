@@ -12,6 +12,7 @@ export default function(radius, x, y) {
 
   function force(alpha) {
     for (var i = 0, n = nodes.length; i < n; ++i) {
+      if (strengths[i] === 0) continue;
       var node = nodes[i],
           dx = node.x - x || 1e-6,
           dy = node.y - y || 1e-6,

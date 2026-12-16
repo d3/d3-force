@@ -1,6 +1,6 @@
 import assert from "node:assert";
 import {it} from "vitest";
-import {forceSimulation, forceX, forceY} from "d3-force";
+import {forceRadial, forceSimulation, forceX, forceY} from "d3-force";
 import {assertNodeEqual} from "./asserts.js";
 
 it("forceX centers nodes", () => {
@@ -76,3 +76,14 @@ it("forceY.y() accessor", () => {
   assert(c.y < 110);
   assert(c.vy < 0);
 });
+
+for (const [name, position] of [["forceX", forceX], ["forceY", forceY], ["forceRadial", forceRadial]]) {
+  it(`${name} skips nodes with missing targets`, () => {
+    const missing = {x: 3, y: 4, vx: 1, vy: 2};
+    const active = {x: 3, y: 4, target: 10};
+    const f = forceSimulation([missing, active]).stop().alphaDecay(0).velocityDecay(0);
+    f.force("position", position(d => d.target)).tick();
+    assert.deepStrictEqual([missing.x, missing.y, missing.vx, missing.vy], [4, 6, 1, 2]);
+    assert(active.vx > 0 || active.vy > 0);
+  });
+}

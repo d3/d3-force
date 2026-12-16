@@ -10,6 +10,7 @@ export default function(x) {
 
   function force(alpha) {
     for (var i = 0, n = nodes.length, node; i < n; ++i) {
+      if (strengths[i] === 0) continue;
       node = nodes[i], node.vx += (xz[i] - node.x) * strengths[i] * alpha;
     }
   }
