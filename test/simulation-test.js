@@ -16,3 +16,12 @@ it("simulation.nodes(nodes) initializes a simulation with indices & phyllotaxis 
   assertNodeEqual(b, {index: 1, x: -9.03088751750192, y: 8.27303273571596, vy: 0, vx: 0});
   assertNodeEqual(c, {index: 2, x: 1.3823220809823638, y: -15.750847141167634, vy: 0, vx: 0});
 });
+
+it("simulation.nodes initializes a fixed axis even when the other position is missing", () => {
+  const nodes = [{fx: 42}, {fy: -13}];
+  forceSimulation(nodes).stop();
+  assert.strictEqual(nodes[0].x, 42);
+  assert.strictEqual(nodes[1].y, -13);
+  assert.ok(Number.isFinite(nodes[0].y));
+  assert.ok(Number.isFinite(nodes[1].x));
+});

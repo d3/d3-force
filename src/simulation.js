@@ -67,8 +67,8 @@ export default function(nodes) {
       if (node.fy != null) node.y = node.fy;
       if (isNaN(node.x) || isNaN(node.y)) {
         var radius = initialRadius * Math.sqrt(0.5 + i), angle = i * initialAngle;
-        node.x = radius * Math.cos(angle);
-        node.y = radius * Math.sin(angle);
+        if (node.fx == null) node.x = radius * Math.cos(angle);
+        if (node.fy == null) node.y = radius * Math.sin(angle);
       }
       if (isNaN(node.vx) || isNaN(node.vy)) {
         node.vx = node.vy = 0;
