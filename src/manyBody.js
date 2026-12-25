@@ -15,8 +15,35 @@ export default function() {
       theta2 = 0.81;
 
   function force(_) {
-    var i, n = nodes.length, tree = quadtree(nodes, x, y).visitAfter(accumulate);
-    for (alpha = _, i = 0; i < n; ++i) node = nodes[i], tree.visit(apply);
+    var i, j, k, n = nodes.length, quad, quads = [], dx, dy, l, w, root = quadtree(nodes, x, y).visitAfter(accumulate).root();
+    if (!root) return;
+    for (alpha = _, i = 0; i < n; ++i) {
+      node = nodes[i], quads[0] = root, j = 1;
+      while (j) {
+        quad = quads[--j];
+        if (!quad.value) continue;
+        dx = quad.x - node.x, dy = quad.y - node.y, w = quad.width, l = dx * dx + dy * dy;
+
+        // Apply the Barnes-Hut approximation if possible.
+        // Limit forces for very close nodes; randomize direction if coincident.
+        if (w * w / theta2 < l) {
+          if (l < distanceMax2) {
+            if (dx === 0) dx = jiggle(random), l += dx * dx;
+            if (dy === 0) dy = jiggle(random), l += dy * dy;
+            if (l < distanceMin2) l = Math.sqrt(distanceMin2 * l);
+            node.vx += dx * quad.value * alpha / l;
+            node.vy += dy * quad.value * alpha / l;
+          }
+        }
+
+        // Otherwise, process points directly.
+        else if (quad.length) {
+          for (k = 3; k >= 0; --k) if (quad[k]) quads[j++] = quad[k];
+        } else if (l < distanceMax2) {
+          apply(quad, dx, dy, l);
+        }
+      }
+    }
   }
 
   function initialize() {
@@ -26,7 +53,7 @@ export default function() {
     for (i = 0; i < n; ++i) node = nodes[i], strengths[node.index] = +strength(node, i, nodes);
   }
 
-  function accumulate(quad) {
+  function accumulate(quad, x0, _, x1) {
     var strength = 0, q, c, weight = 0, x, y, i;
 
     // For internal nodes, accumulate forces from child quadrants.
@@ -50,31 +77,11 @@ export default function() {
     }
 
     quad.value = strength;
+    quad.width = x1 - x0;
   }
 
-  function apply(quad, x1, _, x2) {
-    if (!quad.value) return true;
-
-    var x = quad.x - node.x,
-        y = quad.y - node.y,
-        w = x2 - x1,
-        l = x * x + y * y;
-
-    // Apply the Barnes-Hut approximation if possible.
-    // Limit forces for very close nodes; randomize direction if coincident.
-    if (w * w / theta2 < l) {
-      if (l < distanceMax2) {
-        if (x === 0) x = jiggle(random), l += x * x;
-        if (y === 0) y = jiggle(random), l += y * y;
-        if (l < distanceMin2) l = Math.sqrt(distanceMin2 * l);
-        node.vx += x * quad.value * alpha / l;
-        node.vy += y * quad.value * alpha / l;
-      }
-      return true;
-    }
-
-    // Otherwise, process points directly.
-    else if (quad.length || l >= distanceMax2) return;
+  function apply(quad, x, y, l) {
+    var w;
 
     // Limit forces for very close nodes; randomize direction if coincident.
     if (quad.data !== node || quad.next) {
