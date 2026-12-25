@@ -15,15 +15,14 @@ export default function() {
       theta2 = 0.81;
 
   function force(_) {
-    var i, n = nodes.length, tree = quadtree(nodes, x, y).visitAfter(accumulate), root = tree.root();
+    var i, j, k, n = nodes.length, quad, quads = [], dx, dy, l, w, root = quadtree(nodes, x, y).visitAfter(accumulate).root();
     if (!root) return;
-    var quads = [], extents = [], quad, j, k, [[x0], [x1]] = tree.extent(), qx0, qx1, xm, child, dx, dy, l, w;
     for (alpha = _, i = 0; i < n; ++i) {
-      node = nodes[i], quads[0] = root, extents[0] = x0, extents[1] = x1, j = 1, k = 2;
+      node = nodes[i], quads[0] = root, j = 1;
       while (j) {
-        quad = quads[--j], qx1 = extents[--k], qx0 = extents[--k];
+        quad = quads[--j];
         if (!quad.value) continue;
-        dx = quad.x - node.x, dy = quad.y - node.y, w = qx1 - qx0, l = dx * dx + dy * dy;
+        dx = quad.x - node.x, dy = quad.y - node.y, w = quad.width, l = dx * dx + dy * dy;
 
         // Apply the Barnes-Hut approximation if possible.
         // Limit forces for very close nodes; randomize direction if coincident.
@@ -39,11 +38,7 @@ export default function() {
 
         // Otherwise, process points directly.
         else if (quad.length) {
-          xm = (qx0 + qx1) / 2;
-          if (child = quad[3]) quads[j++] = child, extents[k++] = xm, extents[k++] = qx1;
-          if (child = quad[2]) quads[j++] = child, extents[k++] = qx0, extents[k++] = xm;
-          if (child = quad[1]) quads[j++] = child, extents[k++] = xm, extents[k++] = qx1;
-          if (child = quad[0]) quads[j++] = child, extents[k++] = qx0, extents[k++] = xm;
+          for (k = 3; k >= 0; --k) if (quad[k]) quads[j++] = quad[k];
         } else if (l < distanceMax2) {
           apply(quad, dx, dy, l);
         }
@@ -58,7 +53,7 @@ export default function() {
     for (i = 0; i < n; ++i) node = nodes[i], strengths[node.index] = +strength(node, i, nodes);
   }
 
-  function accumulate(quad) {
+  function accumulate(quad, x0, _, x1) {
     var strength = 0, q, c, weight = 0, x, y, i;
 
     // For internal nodes, accumulate forces from child quadrants.
@@ -82,6 +77,7 @@ export default function() {
     }
 
     quad.value = strength;
+    quad.width = x1 - x0;
   }
 
   function apply(quad, x, y, l) {
