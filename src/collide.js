@@ -27,34 +27,28 @@ export default function(radius) {
         yi,
         ri,
         ri2,
-        root, x0, y0, x1, y1,
-        quads = [], extents = [], quad, child, j, e,
-        qx0, qy0, qx1, qy1, xm, ym;
+        root,
+        quads = [], quad, j, c;
 
     for (var k = 0; k < iterations; ++k) {
       tree = quadtree(nodes, x, y).visitAfter(prepare);
       if (!(root = tree.root())) return;
-      [[x0, y0], [x1, y1]] = tree.extent();
       for (i = 0; i < n; ++i) {
         node = nodes[i];
         ri = radii[node.index], ri2 = ri * ri;
         xi = node.x + node.vx;
         yi = node.y + node.vy;
-        quads[0] = root, extents[0] = x0, extents[1] = y0, extents[2] = x1, extents[3] = y1, j = 1, e = 4;
+        quads[0] = root, j = 1;
         while (j) {
-          quad = quads[--j], qy1 = extents[--e], qx1 = extents[--e], qy0 = extents[--e], qx0 = extents[--e];
-          if (!apply(quad, qx0, qy0, qx1, qy1) && quad.length) {
-            xm = (qx0 + qx1) / 2, ym = (qy0 + qy1) / 2;
-            if (child = quad[3]) quads[j++] = child, extents[e++] = xm, extents[e++] = ym, extents[e++] = qx1, extents[e++] = qy1;
-            if (child = quad[2]) quads[j++] = child, extents[e++] = qx0, extents[e++] = ym, extents[e++] = xm, extents[e++] = qy1;
-            if (child = quad[1]) quads[j++] = child, extents[e++] = xm, extents[e++] = qy0, extents[e++] = qx1, extents[e++] = ym;
-            if (child = quad[0]) quads[j++] = child, extents[e++] = qx0, extents[e++] = qy0, extents[e++] = xm, extents[e++] = ym;
+          quad = quads[--j];
+          if (!apply(quad) && quad.length) {
+            for (c = 3; c >= 0; --c) if (quad[c]) quads[j++] = quad[c];
           }
         }
       }
     }
 
-    function apply(quad, x0, y0, x1, y1) {
+    function apply(quad) {
       var data = quad.data, rj = quad.r, r = ri + rj;
       if (data) {
         if (data.index > node.index) {
@@ -73,12 +67,13 @@ export default function(radius) {
         }
         return;
       }
-      return x0 > xi + r || x1 < xi - r || y0 > yi + r || y1 < yi - r;
+      return quad.x0 > xi + r || quad.x1 < xi - r || quad.y0 > yi + r || quad.y1 < yi - r;
     }
   }
 
-  function prepare(quad) {
+  function prepare(quad, x0, y0, x1, y1) {
     if (quad.data) return quad.r = radii[quad.data.index];
+    quad.x0 = x0, quad.y0 = y0, quad.x1 = x1, quad.y1 = y1;
     for (var i = quad.r = 0; i < 4; ++i) {
       if (quad[i] && quad[i].r > quad.r) {
         quad.r = quad[i].r;
