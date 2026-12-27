@@ -16,6 +16,15 @@ it("forceLink jiggles coincident linked nodes", () => {
   assert.strictEqual(a.vy, -b.vy);
 });
 
+it("forceLink separates coincident nodes when the random source returns 0.5", () => {
+  const a = {x: 0, y: 0}, b = {x: 0, y: 0};
+  forceSimulation([a, b]).randomSource(() => 0.5).force("link", forceLink([{source: 0, target: 1}])).stop().tick();
+  assert(Number.isFinite(a.vx) && Number.isFinite(a.vy));
+  assert.strictEqual(a.vx, -b.vx);
+  assert.strictEqual(a.vy, -b.vy);
+  assert(a.x !== b.x || a.y !== b.y);
+});
+
 it("forceLink jiggles coincident linked nodes in a reproducible way", () => {
   const run = () => {
     const nodes = [{x: 0, y: 0}, {x: 0, y: 0}];
